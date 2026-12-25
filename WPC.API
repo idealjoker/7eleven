@@ -1,9 +1,9 @@
 #======================================================================
 #                    W P C . A P I 
 #                    doc: Thu Jul 18 06:39:55 2024
-#                    dlm: Tue Nov 17 17:30:18 2026
+#                    dlm: Tue Dec  1 11:51:21 2026
 #                    (c) 2024 idealjoker@mailbox.org
-#                    uE-Info: 115 50 NIL 0 0 72 2 2 4 NIL ofnI
+#                    uE-Info: 987 39 NIL 0 0 72 2 2 4 NIL ofnI
 #======================================================================
 
 # HISTORY:
@@ -983,7 +983,11 @@ $Thread[0x2010] = 'SYSTHD_BallSearch';
 $Thread[0x0012] = 'SYSTHD_delay1sec_then_tilt';				
 $Thread[0x3813] = 'SYSTHD_bobTilt_swingDelay';				
 $Thread[0x1814] = 'SYSTHD_bobTilt_switchDebounce';			
-$Thread[0x7816] = 'SYSTHD_WPC_startup_delayedEvents';			
+$Thread[0x7816] = 'SYSTHD_WPC_startup_delayedEvents';
+$Thread[0x0019] = 'SYSTHD_lockout_0.75s';	
+$Thread[0x0019] = 'SYSTHD_lockout[A]';	
+$Thread[0x001D] = 'SYSTHD_enterInitials_unknown';			
+$Thread[0x001E] = 'SYSTHD_enterInitials_lockout';			
 
 for (my($i)=0x20; $i<=0x3F; $i++) {
 	$Thread[$i] = sprintf('SYSTHD_lampFX_thread#%04X',$i);

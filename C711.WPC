@@ -1,9 +1,9 @@
 #======================================================================
 #                    C 7 1 1 . W P C 
 #                    doc: Mon May 26 08:07:03 2025
-#                    dlm: Mon Nov 16 12:14:32 2026
+#                    dlm: Fri Dec 25 17:15:31 2026
 #                    (c) 2025 idealjoker@mailbox.org
-#                    uE-Info: 30 64 NIL 0 0 72 2 2 4 NIL ofnI
+#                    uE-Info: 308 71 NIL 0 0 72 2 2 4 NIL ofnI
 #======================================================================
 
 # HISTORY:
@@ -28,6 +28,8 @@
 #				  - disabled unused .DxRy definitions
 #	Nov 21, 2025: - added .INLINE_ARGS
 #	Nov 16, 2026: - BUG: -L produces wrong addresses in prime RE
+#	Dec 25, 2026: - added @COMPILATION_INFO (-n)
+#				  - added @BUILD_DATE
 # HISTORY END
 
 use strict vars;
@@ -172,7 +174,7 @@ sub compile_pragma()
 		return 1;                   
 	}
 	
-	our(@ROM,@SRC,$MIN_ROM_ADDR,$MAX_ROM_ADDR,$MODE,$FIRST_ADDR,$DP,@LINE,$opt_v,$opt_1,$opt_t);
+	our(@ROM,@SRC,$MIN_ROM_ADDR,$MAX_ROM_ADDR,$MODE,$FIRST_ADDR,$DP,@LINE,$opt_v,$opt_1,$opt_t,$opt_n);
 
 	#------------------------------
 	# Mode Checking
@@ -293,12 +295,18 @@ sub compile_pragma()
 	
 		if ($OP =~ m{^.STR}) {																# .STR[len] (define string)
 			my($tl) = $';
-			my($str) = m{\.STR\d*\s+'(.*)'\s*$}; 												# extract string from original source line
+			my($str) = m{\.STR\d*\s+'(.*)'\s*$}; 											# extract string from original source line
 			($str) = ($OP_ARG[0] =~ m{^'(.*)'$})											# possibly an ALIAS, in which case OP_ARG[0] is the substituted string
 				if (length($str) == 0);
 			die("Syntax: .STR 'string' (<'$str'> at input line $.)\n")						# not either
 				unless (length($str) > 0);
 			set_label_type(3);
+			if ($str eq '@COMPILATION_INFO') {												# @COMPILATION_INFO (from C711 -n)
+				$str = $opt_n; 															
+            } elsif ($str eq '@BUILD_DATE') {												# @BUILD_DATE (from current time)
+            	my($day,$month,$year) = (localtime)[3,4,5];
+            	$str = sprintf("%02d/%02d/%02d",$month+1,$day,$year-100);
+            }
 			die("Syntax: .STR 'string' (<'$str'> at input line $.)\n")						# regular string
 				unless (@OP_ARG >= 1 && length($str) > 0);
 			my($sl) = 0;
