@@ -1,9 +1,9 @@
 #======================================================================
 #                    D 7 1 1 . W P C 
 #                    doc: Thu Jul 18 06:34:49 2024
-#                    dlm: Sun Oct  4 15:50:29 2026
+#                    dlm: Fri Dec 25 23:18:07 2026
 #                    (c) 2024 idealjoker@mailbox.org
-#                    uE-Info: 182 49 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 183 64 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 # WPC Disassembly 
@@ -180,6 +180,7 @@
 #				  - BUG: def_WPC_codeRef_nonPrime needed change in NULL ref
 #				  - replaced STANDARD by STD
 #				  - added WPC audit related table
+#	Dec 25, 2026: - added DMD frames, font and font_ancil tables
 # END OF HISTORY 
 
 #----------------------------------------------------------------------
@@ -840,8 +841,10 @@ sub disassemble_system_pointers()
 	my(@strRef)   = (0x8133,0x8136,0x8139);							# String References
 	my(@strRefL)  = ('GAME_NAME','GAME_NUMBER','BUILD_DATE');
 
-	my(@known)	  = (0x814E,0x812D,0x8151,0x8193);
-	my(@knownL)	  = ('SHOOTERLANE_SWITCH','SIZE_PLAYER_GAME_DATA','BALLSEARCH_TIMER','STARTBUTTON_LAMP');
+	my(@known)	  = (0x814E,0x812D,0x8151,0x8193,
+					 0x8285,0x8288,0x828B);
+	my(@knownL)	  = ('SHOOTERLANE_SWITCH','SIZE_PLAYER_GAME_DATA','BALLSEARCH_TIMER','STARTBUTTON_LAMP',
+					 '=FONT_TABLE','=DMD_FRAME_TABLE','=FONT_ANCIL_TABLE');
 
 	my(@tblRef) = (0x81A8,0x81B9,0x81BC,0x81BF,0x81C8,0x81CB,
 				   0x81D4,0x81D7,0x81DA,0x81DD,
@@ -925,13 +928,13 @@ sub disassemble_lock_table()
 sub disassemble_font_table()
 {
 	$Address = 0x8285;
-	$Address = def_WPC_ref('=FONTS',undef,1);							# overwrite existing label
+	$Address = def_WPC_ref('=FONT_TABLE',undef,1);					# overwrite existing label
 	my($nFonts) = (WORD(0x828B)-WORD(0x8285)) / 3;
-	def_WPC_fontTable($nFonts,'=FONTS','Font Table');
+	def_WPC_fontTable($nFonts,'=FONT_TABLE','Font Table');
 
 	$Address = 0x828B;
-	$Address = def_WPC_ref('=FONTS_ANCIL',undef,1);
-	def_WPC_fontAncilTable('=FONTS_ANCIL','Font Ancillary Table');
+	$Address = def_WPC_ref('=FONT_ANCIL_TABLE',undef,1);
+	def_WPC_fontAncilTable('=FONT_ANCIL_TABLE','Font Ancillary Table');
 }
 
 #----------------------------------------------------------------------
@@ -943,9 +946,9 @@ sub disassemble_DMD_frame_table($)
 	($opt_D) = @_;
 	$Address = 0x8288;
 	my($pg) = BYTE($Address+2);
-	$Address = def_WPC_ref('=DMD_ANIMATION_FRAMES',undef,1);
+	$Address = def_WPC_ref('=DMD_FRAME_TABLE',undef,1);
 	my($opg) = select_WPC_RPG($pg);
-	def_WPC_DMDframes('=DMD_ANIMATION_FRAMES','DMD Animation Frame Table');
+	def_WPC_DMDframes('=DMD_FRAME_TABLE','DMD Frame Table');
 	select_WPC_RPG($opg);
 }
 

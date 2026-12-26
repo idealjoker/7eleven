@@ -1,9 +1,9 @@
 #======================================================================
 #                    W P C . A P I 
 #                    doc: Thu Jul 18 06:39:55 2024
-#                    dlm: Tue Dec  1 11:51:21 2026
+#                    dlm: Sat Dec 26 08:51:44 2026
 #                    (c) 2024 idealjoker@mailbox.org
-#                    uE-Info: 987 39 NIL 0 0 72 2 2 4 NIL ofnI
+#                    uE-Info: 116 52 NIL 0 0 72 2 2 4 NIL ofnI
 #======================================================================
 
 # HISTORY:
@@ -113,6 +113,7 @@
 #	Oct  3, 2026: - added label & renamed syscalls
 #	Oct 26, 2026: - renamed syscall
 # 	Nov 17, 2026: - a few minor addition and fixes
+#	Dec 26, 2026: - fixed some bad bitgroup syscalls
 # END OF HISTORY
 
 #======================================================================
@@ -792,10 +793,10 @@ VERSION_OFFSETS(-329,0);
 define_syscall('resetBallSearchTimer[A]',				0xCF4B+$VO);	# CE02 -329
 
 VERSION_OFFSETS(-2549,0);
-define_syscall('rotLeft',								0xFDA2+$VO,'GB');			# used for lane change
-define_syscall('rotRight', 								0xFDB4+$VO,'GB');
-define_syscall('drain',									0xFDC6+$VO,'GB');
-define_syscall('fill',									0xFDD8+$VO,'GB');
+define_syscall('rotRight',								0xFDA2+$VO,'GB');			# used for lane change
+define_syscall('rotLeft', 								0xFDB4+$VO,'GB');
+define_syscall('fillRight',								0xFDC6+$VO,'GB');
+define_syscall('fillLeft',								0xFDD8+$VO,'GB');
 define_syscall('toggleAll',								0xFDEA+$VO,'GB');
 
 define_syscall('MBD_callHandler_lock[A]',          		0xFDFC+$VO,'B',3);          # NOTE 3: must only be called from PG#3B
