@@ -1,9 +1,9 @@
 #======================================================================
 #                    D 7 1 1 . W P C 
 #                    doc: Thu Jul 18 06:34:49 2024
-#                    dlm: Fri Dec 25 23:18:07 2026
+#                    dlm: Sun Dec 27 13:02:17 2026
 #                    (c) 2024 idealjoker@mailbox.org
-#                    uE-Info: 183 64 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 186 69 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 # WPC Disassembly 
@@ -181,6 +181,10 @@
 #				  - replaced STANDARD by STD
 #				  - added WPC audit related table
 #	Dec 25, 2026: - added DMD frames, font and font_ancil tables
+#	Dec 27, 2026: - added Switch#, SolCmd#, Bitgroup#, Sound#, Font# and
+#					LampFX# to comment magic
+#				  - removed #GameString# (superseded by #SpringSpec#)
+#				  - added %b (binary) to comment magic
 # END OF HISTORY 
 
 #----------------------------------------------------------------------
@@ -987,23 +991,62 @@ sub apply_magic_WPC($$)
 				my($num) = ($OPA[$addr][$i-1] =~ m{^$pre(.*)$post$});
 				die unless defined($num);
 				$num = hex($') if ($num =~ m{^\$});
+##				print(STDERR sprintf("addr=%X, opa=%s, pre=$pre, OPA=$OPA[$addr][$i-1] OP=$OP[$addr] num=$num\n",$addr,$opa));
 				$OPA[$addr][$i-1] = sprintf("$pre%d$post",$num);
+			} elsif ($opa =~ m{%(\d*)b}) {											# binarytize (e.g. 1:#%b)
+				my($pre,$post,$len) = ($`,$',$1);
+				my($num) = ($OPA[$addr][$i-1] =~ m{^$pre(.*)$post$});
+				die unless defined($num);
+				$num = hex($') if ($num =~ m{^\$});
+##				print(STDERR sprintf("addr=%X, opa=%s, pre=$pre, OPA=$OPA[$addr][$i-1] OP=$OP[$addr] num=$num\n",$addr,$opa));
+				$OPA[$addr][$i-1] = sprintf("$pre%%%${len}b$post",$num);
 			} elsif ($opa ne 'nolabel') {										# nolabel handled in D711.pm
 				if ($opa =~ m{Lamp#$}) {										# e.g. 1:#Lamp#
 					my($pre) = $`;
-					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2})$});
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
 					die unless defined($num);
 					$opa = sprintf("${pre}Lamp#%d",hex($num));
-                } elsif ($opa =~ m{GameString#$}) {								# e.g. 1:#GameString#
+                } elsif ($opa =~ m{Switch#$}) {									# e.g. 1:#Switch#
 					my($pre) = $`;
-					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{4})$});
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
 					die unless defined($num);
-					$opa = sprintf("${pre}GameString#%d",hex($num));
+					$opa = "${pre}Switch#$num";
+                } elsif ($opa =~ m{Bitgroup#$}) {								# e.g. 1:#Bitgroup#
+					my($pre) = $`;
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
+					die unless defined($num);
+					$opa = "${pre}Bitgroup#$num";
+                } elsif ($opa =~ m{Sound#$}) {									# e.g. 1:#Sound#
+					my($pre) = $`;
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
+					die(sprintf("addr=%X, opa=%s, pre=$pre, OPA=$OPA[$addr][$i-1] OP=$OP[$addr]",$addr,$opa)) unless defined($num);
+					$opa = "${pre}Sound#$num";
+                } elsif ($opa =~ m{Font#$}) {									# e.g. 1:#Font#
+					my($pre) = $`;
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
+					die unless defined($num);
+					$opa = "${pre}Font#$num";
+                } elsif ($opa =~ m{SolCmd#$}) {									# e.g. 1:#SolCmd#
+					my($pre) = $`;
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
+					die(sprintf("addr=%X, opa=$opa, pre=$pre, OPA=$OPA[$addr][$i-1] OP=$OP[$addr]",$addr)) unless defined($num);
+					$opa = sprintf("${pre}SolCmd#%d",hex($num));
+##				REPLACED BY STRINGSPEC
+##              } elsif ($opa =~ m{GameString#$}) {								# e.g. 1:#GameString#
+##					my($pre) = $`;
+##					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{4})$});
+##					die unless defined($num);
+##					$opa = sprintf("${pre}GameString#%d",hex($num));
 				} elsif ($opa =~ m{DisplayFX#$}) {								# e.g. 1:#DisplayFX#
 					my($pre) = $`;
-					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2})$});
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
 					die unless defined($num);
 					$opa = "${pre}DisplayFX#$num";
+				} elsif ($opa =~ m{LampFX#$}) {									# e.g. 1:#LampFX#
+					my($pre) = $`;
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
+					die unless defined($num);
+					$opa = "${pre}LampFX#$num";
 				} elsif ($opa =~ m{StringSpec#$}) {								# e.g. 1:#StringSpec#
 					my($pre) = $`;
 					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{4})!?$});
@@ -1022,7 +1065,7 @@ sub apply_magic_WPC($$)
 					$opa = "${pre}Thread#$num";
 				} elsif ($opa =~ m{Error#$}) {									# e.g. 1:#Error#
 					my($pre) = $`;
-					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2})$});
+					my($num) = ($OPA[$addr][$i-1] =~ m{^$pre\$([0-9A-F]{2,4})$});
 					die(sprintf("addr=%X, opa=$opa, pre=$pre, OPA=$OPA[$addr][$i-1] OP=$OP[$addr]",$addr)) unless defined($num);
 					$opa = "${pre}Error#$num";
 				}
