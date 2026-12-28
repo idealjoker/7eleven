@@ -1,9 +1,9 @@
 #======================================================================
 #					 D 7 1 1 . P M 
 #					 doc: Fri May 10 17:13:17 2019
-#					 dlm: Sun Dec 27 22:06:46 2026
+#					 dlm: Sun Dec 27 22:17:06 2026
 #					 (c) 2019 idealjoker@mailbox.org
-#                    uE-Info: 3241 0 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 3441 51 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 # Williams System 6-11 Disassembler
@@ -3421,22 +3421,22 @@ sub produce_output(@)
 	    }
         output_aliases('FL','Flag Aliases','Flag$%02X',@Flag);
         output_aliases('BG','Bitgroup Aliases','Bitgroup$%02X',@BitGroup);
-        output_aliases('SW','Switch Aliases','Switch#%02X',@Switch);
-        output_aliases('SL','Solenoid Aliases','Sol#%02X',@Sol);
+        output_aliases('SW','Switch Aliases','Switch$%02X',@Switch);
+        output_aliases('SL','Solenoid Aliases','Sol$%02X',@Sol);
         output_aliases('SC','Solenoid Command Aliases','SolCmd#%d',@SolCmd);
-        output_aliases('SN','Sound Aliases','Sound#%02X',@Sound);
+        output_aliases('SN','Sound Aliases','Sound$%02X',@Sound);
         if (defined($_cur_RPG)) {
-	        output_aliases('TD','Thread Aliases','Thread#%04X',@Thread);
-	        output_aliases('DM','Display FX Aliases','DisplayFX#%02X',@DisplayFX);
-	        output_aliases('FX','Lamp FX Aliases','LampFX#%02X',@LampFX);
+	        output_aliases('TD','Thread Aliases','Thread$%04X',@Thread);
+	        output_aliases('DM','Display FX Aliases','DisplayFX$%02X',@DisplayFX);
+	        output_aliases('FX','Lamp FX Aliases','LampFX$%02X',@LampFX);
         } else {
 	        output_aliases('TD','Thread Aliases','Thread#%02X',@Thread);
 	    }
         output_keyValue_aliases('SA','System Aliases',%systemAliases);
-        output_aliases('AD','Game Adjustment Aliases','Adj#%02X',@Adj);   
-        output_aliases('AU','Audit Aliases','Audit#%04X',@Audit);
+        output_aliases('AD','Game Adjustment Aliases','Adj$%02X',@Adj);   
+        output_aliases('AU','Audit Aliases','Audit$%04X',@Audit);
         $def_val_indent *= 1.53846153846154;								# 20 instead of 13 :)
-		output_aliases('ER','Error Aliases','Error#%02X',@Error);				
+		output_aliases('ER','Error Aliases','Error$%02X',@Error);				
         $def_val_indent /= 1.53846153846154;
         output_labels('LB',"System$WMS_System API (external labels)");           # manually defined labels outside ROM
     }
