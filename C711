@@ -2,9 +2,9 @@
 #======================================================================
 #                    C 7 1 1 
 #					 doc: Sat Jan  4 13:07:44 2020
-#                    dlm: Mon Nov 16 12:18:43 2026
+#                    dlm: Sun Dec 27 22:02:03 2026
 #                    (c) 2020 idealjoker@mailbox.org
-#                    uE-Info: 461 78 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 1789 80 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 # Williams Systme 7-11 Compiler
@@ -459,6 +459,7 @@
 #	Oct 21, 2026: - BUG: unfinished _IF error message was wrong
 #	Oct 31, 2026: - BUG: all PRAGMA usage messages were wrong (statement not shown)
 #	Nov 16, 2026: - BUG: -L produced wrong address info on last line of output
+#	Dec 27, 2026: - added support for WPC hex literals (Bitgroup$)
 # HISTORY END
 
 # RELEASE NOTES:
@@ -1741,16 +1742,27 @@ sub resolve_labels()
 
 		if ($WMS_System =~ m{^WPC}) {
 			if ($ROM[$a] =~ m/^Adj#([0-9A-Fa-f]{2})([-+|&].*)?$/ || 					# substitute hex literals
+				$ROM[$a] =~ m/^Adj\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^Bitgroup#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^Bitgroup\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^Switch#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^Switch\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^Sound#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^Sound\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^Error#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^Error\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^DisplayFX#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^DisplayFX\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^LampFX#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^LampFX\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^Thread#([0-9A-Fa-f]{4})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^Thread\$([0-9A-Fa-f]{4})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^StringSpec#([0-9A-Fa-f]{4})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^StringSpec\$([0-9A-Fa-f]{4})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^Font#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
-				$ROM[$a] =~ m/^Audit#([0-9A-Fa-f]{4})([-+|&].*)?$/) {
+				$ROM[$a] =~ m/^Font\$([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^Audit#([0-9A-Fa-f]{4})([-+|&].*)?$/ ||
+				$ROM[$a] =~ m/^Audit\$([0-9A-Fa-f]{4})([-+|&].*)?$/) {
 					$ROM[$a] = hex($1) . $2;											# decimal, and with trailing arithmetic (e.g. Lamp#3C|$40)
 					next if numberp($ROM[$a]);											# we are done, if we have a number
 			}
@@ -1774,13 +1786,13 @@ sub resolve_labels()
     	        $ROM[$a] = $1 + 0xC000 . $2;
 				next if numberp($ROM[$a]);                                          
 			}
-	        if ($ROM[$a] =~ m/^Flag#([0-9A-Fa-f]{2})([-+|&].*)?$/) {					# flags are lamps with bit 6 (low flags) or bit 7 (high flags) set
+	        if ($ROM[$a] =~ m/^Flag[#\$]([0-9A-Fa-f]{2})([-+|&].*)?$/) {				# flags are lamps with bit 6 (low flags) or bit 7 (high flags) set
 	        	my($fno) = hex($1);
     	        $ROM[$a] = ($fno >= 0x40) ? $fno + 0x80 . $2
     	        						  : $fno + 0x40 . $2;
 				next if numberp($ROM[$a]);                                          
 	        }
-		} else {
+		} else { # not WPC
 			if ($ROM[$a] =~ m/^Adj#([0-9A-Fa-f]{2})([-+|&].*)?$/ || 					# substitute all system identifiers
 				$ROM[$a] =~ m/^Sol#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||
 				$ROM[$a] =~ m/^Lamp#([0-9A-Fa-f]{2})([-+|&].*)?$/ ||

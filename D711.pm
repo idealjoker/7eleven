@@ -1,9 +1,9 @@
 #======================================================================
 #					 D 7 1 1 . P M 
 #					 doc: Fri May 10 17:13:17 2019
-#					 dlm: Sun Oct  4 15:51:41 2026
+#					 dlm: Sun Dec 27 22:06:46 2026
 #					 (c) 2019 idealjoker@mailbox.org
-#                    uE-Info: 337 58 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 3241 0 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 # Williams System 6-11 Disassembler
@@ -335,6 +335,8 @@
 #				  - BUG: overwriteLabel() did not deal with RPG correctly
 #				  - BUG: relabeling auto labels did not work correctly with RPG
 #	Oct  4, 2026: - added allow_labeling to def_word_hex()
+#	Dec 27, 2026: - added Bitgroup$ & other WPC hex literals
+#				  - added implicit nolabel to all defined arguments (comment magic)
 # END OF HISTORY
 
 # TO-DO:
@@ -786,11 +788,12 @@ sub substitute_labels(@)                                        		# replace addr
     $fa = 0 unless defined($fa);
     $la = $#ROM unless defined($la);
 
-    for (local($addr)=$fa; $addr<=$la; $addr++) {						# don't substitute labels for 1:nolabel and 1:#LampFX#
+    for (local($addr)=$fa; $addr<=$la; $addr++) {						# don't substitute labels for WPC comment magic
         for (my($i)=1; $i<=@{$OPA[$addr]}; $i++) {
         	my($opa) = ($REM[$addr] =~ m{\b$i:(\S+)});
             $OPA[$addr][$i-1] = substitute_label($addr,$i-1)
-            	unless ($opa eq 'nolabel' || $opa =~ m{#$});
+            	unless (length($opa) > 0);
+#            	unless ($opa eq 'nolabel' || $opa =~ m{#$});
         }
     }
     foreach my $addr (keys(%label_arith_exprs)) {               		# substitude expressions defined with def_lbl_arith()	
@@ -3195,11 +3198,15 @@ sub substitute_identifier($)
 	
 	if ($$strR =~ m{Adj#([0-9A-Fa-f]{2,4})}) { 								# adjustments
 		$$strR = $` . $Adj[hex($1)] . $' if defined($Adj[hex($1)]);
-	} elsif ($$strR =~ m{Sol#}) {										   	# solenoids
+	} elsif ($$strR =~ m{Adj$([0-9A-Fa-f]{2,4})}) { 
+		$$strR = $` . $Adj[hex($1)] . $' if defined($Adj[hex($1)]);
+	} elsif ($$strR =~ m{Sol#}) {										   	# solenoids (not WPC)
 		my($pref) = $`;
 		my($num,$len) = ($' =~ m{([0-9A-Fa-f]+)(.*)});
 		$$strR = $pref . $Sol[hex($num)] . $len if defined($Sol[hex($num)]);
 	} elsif ($$strR =~ m{SolCmd#(\d+)}) {								   	# solenoid commands (WPC)
+		$$strR = $` . $SolCmd[$1] . $' if defined($SolCmd[$1]);
+	} elsif ($$strR =~ m{SolCmd$(\d+)}) {	
 		$$strR = $` . $SolCmd[$1] . $' if defined($SolCmd[$1]);
 	} elsif ($$strR =~ m{Lamp#([0-9A-Fa-f]{1,3})}) {					   	# lamps
 		if (defined($_cur_RPG)) {
@@ -3210,23 +3217,23 @@ sub substitute_identifier($)
 				unless length($1) == 2;
 			$$strR = $` . $Lamp[hex($1)] . $' if defined($Lamp[hex($1)]);
 		}
-	} elsif ($$strR =~ m{Flag#([0-9A-F]{2})}) {								# flags
+	} elsif ($$strR =~ m{Flag[#\$]([0-9A-Fa-f]{2})}) {						# flags
 		$$strR = $` . $Flag[hex($1)] . $' if defined($Flag[hex($1)]);
-	} elsif ($$strR =~ m{Bitgroup#([0-9A-Fa-f]{2,4})}) {					# bitgroups
+	} elsif ($$strR =~ m{Bitgroup[#\$]([0-9A-Fa-f]{2,4})}) {					# bitgroups
 		$$strR = $` . $BitGroup[hex($1)] . $' if defined($BitGroup[hex($1)]);
-	} elsif ($$strR =~ m{Sound#([0-9A-Fa-f]{2,4})}) {						# sounds
+	} elsif ($$strR =~ m{Sound[#\$]([0-9A-Fa-f]{2,4})}) {						# sounds
 		$$strR = $` . $Sound[hex($1)] . $' if defined($Sound[hex($1)]);
-	} elsif ($$strR =~ m{Switch#([0-9A-F]{2})}) {							# switches
+	} elsif ($$strR =~ m{Switch[#\$]([0-9A-F]{2})}) {							# switches
 		$$strR = $` . $Switch[hex($1)] . $' if defined($Switch[hex($1)]);
-	} elsif ($$strR =~ m{Thread#([0-9A-F]{2,4})}) {							# threads
+	} elsif ($$strR =~ m{Thread[#\$]([0-9A-F]{2,4})}) {							# threads
 		$$strR = $` . $Thread[hex($1)] . $' if defined($Thread[hex($1)]);
-	} elsif ($$strR =~ m{Error#([0-9A-F]{2})}) {							# errors (WPC)
+	} elsif ($$strR =~ m{Error[#\$]([0-9A-F]{2})}) {							# errors (WPC)
 		$$strR = $` . $Error[hex($1)] . $' if defined($Error[hex($1)]);
-	} elsif ($$strR =~ m{Audit#([0-9A-F]{4})}) {							# audits (WPC)
+	} elsif ($$strR =~ m{Audit[#\$]([0-9A-F]{4})}) {							# audits (WPC)
 		$$strR = $` . $Audit[hex($1)] . $' if defined($Audit[hex($1)]);
-	} elsif ($$strR =~ m{DisplayFX#([0-9A-F]{2})}) { 						# DisplayFX animations (WPC)
+	} elsif ($$strR =~ m{DisplayFX[#\$]([0-9A-F]{2})}) { 						# DisplayFX animations (WPC)
 		$$strR = $` . $DisplayFX[hex($1)] . $' if defined($DisplayFX[hex($1)]);
-	} elsif ($$strR =~ m{LampFX#([0-9A-F]{2})}) {							# LampFX animations (WPC)
+	} elsif ($$strR =~ m{LampFX[#\$]([0-9A-F]{2})}) {							# LampFX animations (WPC)
 		$$strR = $` . $LampFX[hex($1)] . $' if defined($LampFX[hex($1)]);
 	}
 }
@@ -3412,8 +3419,8 @@ sub produce_output(@)
         } else {
 	        output_aliases('LA','Lamp Aliases','Lamp#%02X',@Lamp);
 	    }
-        output_aliases('FL','Flag Aliases','Flag#%02X',@Flag);
-        output_aliases('BG','Bitgroup Aliases','Bitgroup#%02X',@BitGroup);
+        output_aliases('FL','Flag Aliases','Flag$%02X',@Flag);
+        output_aliases('BG','Bitgroup Aliases','Bitgroup$%02X',@BitGroup);
         output_aliases('SW','Switch Aliases','Switch#%02X',@Switch);
         output_aliases('SL','Solenoid Aliases','Sol#%02X',@Sol);
         output_aliases('SC','Solenoid Command Aliases','SolCmd#%d',@SolCmd);

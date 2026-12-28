@@ -1,9 +1,9 @@
 #======================================================================
 #                    D 7 1 1 . M 6 8 0 9 
 #                    doc: Tue Jul 16 07:22:07 2024
-#                    dlm: Sat Sep 26 13:12:02 2026
+#                    dlm: Sun Dec 27 21:57:44 2026
 #                    (c) 2024 idealjoker@mailbox.org
-#                    uE-Info: 811 0 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 526 0 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 #----------------------------------------------------------------------
@@ -72,6 +72,7 @@
 #	Aug 13, 202%: - added support for Gamestring#, StringSpec#, Font#, DMD_X# and DMD_Y#
 #	Aug 14, 2025: - removed forced mode '<' from op_DIR
 #	Sep 25, 2026: - added Sysstring[2]
+#	Dec 27, 2026: - replaced Bitgroup# with Bitgroup$; also all othe hex literals
 # HISTORY END
 
 # NOTES:
@@ -510,41 +511,41 @@ sub disassemble_syscall($$)
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'E') {											# E: Error
-			push(@{$OPA[$oaddr]},sprintf('Error#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Error$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'G') {											# G: Bitgroup
-			push(@{$OPA[$oaddr]},sprintf('Bitgroup#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Bitgroup$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'F') {											# F: Flag
-			my($fno) = BYTE($addr) - 0x40;														# Flag#00-3F
+			my($fno) = BYTE($addr) - 0x40;														# Flag$00-3F
 			$fno -= 0x40 if $fno > 0x40; 														# Flag#40-7F
-			die(sprintf("Invalid flag argument Flag#%02X at %02X:%04X",$fno,$_cur_RPG,$addr))
+			die(sprintf("Invalid flag argument Flag\$%02X at %02X:%04X",$fno,$_cur_RPG,$addr))
 				unless ($fno>=0x00 && $fno<0x80);
-			push(@{$OPA[$oaddr]},sprintf('Flag#%02X',$fno));
+			push(@{$OPA[$oaddr]},sprintf('Flag$%02X',$fno));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'T') {											# T: Thread
-			push(@{$OPA[$oaddr]},sprintf('Thread#%04X',WORD($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Thread$%04X',WORD($addr)));
 			push(@{$OI[$oaddr]},sprintf('%04X',WORD($addr)));
 			$decoded[$addr++] = $decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'A') {											# A: Adjustment
-			die(sprintf("Invalid adjustment argument Adj#%02X",BYTE($addr)))
+			die(sprintf("Invalid adjustment argument Adj\$%02X",BYTE($addr)))
 				unless (BYTE($addr)>=0 && BYTE($addr)<=255);
-			push(@{$OPA[$oaddr]},sprintf('Adj#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Adj$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'U') {											# U: aUdit
-			push(@{$OPA[$oaddr]},sprintf('Audit#%04X',WORD($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Audit$%04X',WORD($addr)));
 			push(@{$OI[$oaddr]},sprintf('%04X',WORD($addr)));
 			$decoded[$addr++] = $decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'D') {											# D: DisplayFX
-			push(@{$OPA[$oaddr]},sprintf('DisplayFX#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('DisplayFX$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'X') {											# X: lamp FX
-			push(@{$OPA[$oaddr]},sprintf('LampFX#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('LampFX$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'x') {											# x: DMD_X#
@@ -556,7 +557,7 @@ sub disassemble_syscall($$)
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'f') {											# f: Font#
-			push(@{$OPA[$oaddr]},sprintf('Font#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Font$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'g') {											# g: StringSpec#
