@@ -1,9 +1,9 @@
 #======================================================================
 #                    W P C . A P I 
 #                    doc: Thu Jul 18 06:39:55 2024
-#                    dlm: Sat Dec 26 08:51:44 2026
+#                    dlm: Wed Dec 30 10:30:34 2026
 #                    (c) 2024 idealjoker@mailbox.org
-#                    uE-Info: 116 52 NIL 0 0 72 2 2 4 NIL ofnI
+#                    uE-Info: 323 0 NIL 0 0 72 2 2 4 NIL ofnI
 #======================================================================
 
 # HISTORY:
@@ -320,6 +320,7 @@ define_label('_RND_2',								0x1791);
 define_label('_RND_3',								0x1792);
 define_label('_DIAGNOSTICS_MODE',					0x1793);
 define_label('_MAX_PLAYER_IN_GAME',					0x1794);
+define_label('_SOUND_REV',							0x1796);
 define_label('^DMD_WORKBUF',						0x1799);
 
 define_label('=ADJUSTMENT_SETTINGS',				0x1B1D);
