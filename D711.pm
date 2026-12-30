@@ -1,9 +1,9 @@
 #======================================================================
 #					 D 7 1 1 . P M 
 #					 doc: Fri May 10 17:13:17 2019
-#					 dlm: Sun Dec 27 22:17:06 2026
+#					 dlm: Wed Dec 30 09:06:09 2026
 #					 (c) 2019 idealjoker@mailbox.org
-#                    uE-Info: 3441 51 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 341 50 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 # Williams System 6-11 Disassembler
@@ -337,6 +337,8 @@
 #	Oct  4, 2026: - added allow_labeling to def_word_hex()
 #	Dec 27, 2026: - added Bitgroup$ & other WPC hex literals
 #				  - added implicit nolabel to all defined arguments (comment magic)
+#	Dec 29, 2026: - also changed decimal literals
+#	Dec 30, 2026: - made some hex literals decimal
 # END OF HISTORY
 
 # TO-DO:
@@ -3415,30 +3417,33 @@ sub produce_output(@)
 
     if ($hdr) {
         if (defined($_cur_RPG)) {
-	        output_aliases('LA','Lamp Aliases','Lamp#%d',@Lamp);
-        } else {
-	        output_aliases('LA','Lamp Aliases','Lamp#%02X',@Lamp);
-	    }
-        output_aliases('FL','Flag Aliases','Flag$%02X',@Flag);
-        output_aliases('BG','Bitgroup Aliases','Bitgroup$%02X',@BitGroup);
-        output_aliases('SW','Switch Aliases','Switch$%02X',@Switch);
-        output_aliases('SL','Solenoid Aliases','Sol$%02X',@Sol);
-        output_aliases('SC','Solenoid Command Aliases','SolCmd#%d',@SolCmd);
-        output_aliases('SN','Sound Aliases','Sound$%02X',@Sound);
-        if (defined($_cur_RPG)) {
+			output_aliases('SW','Switch Aliases','Switch$%02X',@Switch);
+	        output_aliases('LA','Lamp Aliases','Lamp%d',@Lamp);
+			output_aliases('SL','Solenoid Aliases','Sol$%02X',@Sol);
+			output_aliases('FL','Flag Aliases','Flag$%02X',@Flag);
+			output_aliases('BG','Bitgroup Aliases','Bitgroup%d',@BitGroup);
+	        output_aliases('SN','Sound Aliases','Sound%d',@Sound);
+			output_aliases('SC','Solenoid Command Aliases','SolCmd%d',@SolCmd);
 	        output_aliases('TD','Thread Aliases','Thread$%04X',@Thread);
-	        output_aliases('DM','Display FX Aliases','DisplayFX$%02X',@DisplayFX);
-	        output_aliases('FX','Lamp FX Aliases','LampFX$%02X',@LampFX);
+	        output_aliases('DM','Display FX Aliases','DisplayFX%d',@DisplayFX);
+	        output_aliases('FX','Lamp FX Aliases','LampFX%d',@LampFX);
+	        output_keyValue_aliases('SA','System Aliases',%systemAliases);
+	        output_aliases('AD','Game Adjustment Aliases','Adj$%02X',@Adj);   
+			output_aliases('AU','Audit Aliases','Audit$%04X',@Audit);
+			$def_val_indent *= 1.53846153846154;								# 20 instead of 13 :)
+			output_aliases('ER','Error Aliases','Error%d',@Error);			    
+	        $def_val_indent /= 1.53846153846154;
         } else {
+			output_aliases('SW','Switch Aliases','Switch#%02X',@Switch);
+	        output_aliases('LA','Lamp Aliases','Lamp#%02X',@Lamp);
+			output_aliases('SL','Solenoid Aliases','Sol#%02X',@Sol);
+			output_aliases('FL','Flag Aliases','Flag#%02X',@Flag);
+			output_aliases('BG','Bitgroup Aliases','Bitgroup#%02X',@BitGroup);
+	        output_aliases('SN','Sound Aliases','Sound#%02X',@Sound);
 	        output_aliases('TD','Thread Aliases','Thread#%02X',@Thread);
+	        output_aliases('AD','Game Adjustment Aliases','Adj$%02X',@Adj);   
 	    }
-        output_keyValue_aliases('SA','System Aliases',%systemAliases);
-        output_aliases('AD','Game Adjustment Aliases','Adj$%02X',@Adj);   
-        output_aliases('AU','Audit Aliases','Audit$%04X',@Audit);
-        $def_val_indent *= 1.53846153846154;								# 20 instead of 13 :)
-		output_aliases('ER','Error Aliases','Error$%02X',@Error);				
-        $def_val_indent /= 1.53846153846154;
-        output_labels('LB',"System$WMS_System API (external labels)");           # manually defined labels outside ROM
+        output_labels('LB',"System$WMS_System API (external labels)");      # manually defined labels outside ROM	
     }
 
     my($gapLen,$codeStarted);
@@ -3465,7 +3470,7 @@ sub produce_output(@)
 
             unless (defined($org)) {                                        # new .ORG after a gap
 				if ($code_started) {
-#####				print("\n");													# introduces empty lines in BadCats e.g. at $4530
+#####				print("\n");											# introduces empty lines in BadCats e.g. at $4530
 				} elsif (!($WMS_System =~ m{^WPC})) {
 					print_addr($addr) if ($print_addrs);
 					printf('			')	if ($print_code);
@@ -3478,7 +3483,7 @@ sub produce_output(@)
 					print(";----------------------------------------------------------------------\n");
 					print_addr($addr) if ($print_addrs);
 					print("\n");
-					$code_started = 1;												# not used!
+					$code_started = 1;										# not used!
                 }
                 print_addr($addr) if ($print_addrs);
                 printf('            ')  if ($print_code);

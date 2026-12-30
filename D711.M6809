@@ -1,9 +1,9 @@
 #======================================================================
 #                    D 7 1 1 . M 6 8 0 9 
 #                    doc: Tue Jul 16 07:22:07 2024
-#                    dlm: Sun Dec 27 21:57:44 2026
+#                    dlm: Tue Dec 29 21:29:14 2026
 #                    (c) 2024 idealjoker@mailbox.org
-#                    uE-Info: 526 0 NIL 0 0 72 10 2 4 NIL ofnI
+#                    uE-Info: 76 33 NIL 0 0 72 10 2 4 NIL ofnI
 #======================================================================
 
 #----------------------------------------------------------------------
@@ -73,6 +73,7 @@
 #	Aug 14, 2025: - removed forced mode '<' from op_DIR
 #	Sep 25, 2026: - added Sysstring[2]
 #	Dec 27, 2026: - replaced Bitgroup# with Bitgroup$; also all othe hex literals
+#	Dec 29, 2026: - also changed decimal literals
 # HISTORY END
 
 # NOTES:
@@ -487,27 +488,27 @@ sub disassemble_syscall($$)
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'S') {											# S: switch
-			die(sprintf("Invalid switch argument Switch#%02X",BYTE($addr)))
+			die(sprintf("Invalid switch argument Switch\$%02X",BYTE($addr)))
 				unless (BYTE($addr)>=0 && BYTE($addr)<=65);
-			push(@{$OPA[$oaddr]},sprintf('Switch#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Switch$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'O') {											# O: sOlenoid command
-			die(sprintf("Invalid solenoid command SolCmd#%d",BYTE($addr)))
+			die(sprintf("Invalid solenoid command SolCmd%d",BYTE($addr)))
 				unless (BYTE($addr)>=1 && BYTE($addr)<=65);
-			push(@{$OPA[$oaddr]},sprintf('SolCmd#%d',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('SolCmd%d',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'N') {											# N: souNd
-			die(sprintf("Invalid sound Sound#%d",BYTE($addr)))
+			die(sprintf("Invalid sound Sound\$%02X",BYTE($addr)))
 				unless (BYTE($addr)>=1 && BYTE($addr)<=255);
-			push(@{$OPA[$oaddr]},sprintf('Sound#%02X',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Sound$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'L') {											# L: Lamp
-			die(sprintf("Invalid lamp argument Lamp#%d",BYTE($addr)))
+			die(sprintf("Invalid lamp argument Lamp%d",BYTE($addr)))
 				unless (BYTE($addr)>=0 && BYTE($addr)<=65);
-			push(@{$OPA[$oaddr]},sprintf('Lamp#%d',BYTE($addr)));
+			push(@{$OPA[$oaddr]},sprintf('Lamp%d',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'E') {											# E: Error
@@ -520,7 +521,7 @@ sub disassemble_syscall($$)
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'F') {											# F: Flag
 			my($fno) = BYTE($addr) - 0x40;														# Flag$00-3F
-			$fno -= 0x40 if $fno > 0x40; 														# Flag#40-7F
+			$fno -= 0x40 if $fno > 0x40; 														# Flag$40-7F
 			die(sprintf("Invalid flag argument Flag\$%02X at %02X:%04X",$fno,$_cur_RPG,$addr))
 				unless ($fno>=0x00 && $fno<0x80);
 			push(@{$OPA[$oaddr]},sprintf('Flag$%02X',$fno));
@@ -548,12 +549,12 @@ sub disassemble_syscall($$)
 			push(@{$OPA[$oaddr]},sprintf('LampFX$%02X',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
-		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'x') {											# x: DMD_X#
-			push(@{$OPA[$oaddr]},sprintf('DMD_X#%d',BYTE($addr)));
+		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'x') {											# x: DMD_X@
+			push(@{$OPA[$oaddr]},sprintf('DMD_X@%d',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
-		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'y') {											# y: DMD_Y#
-			push(@{$OPA[$oaddr]},sprintf('DMD_Y#%d',BYTE($addr)));
+		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'y') {											# y: DMD_Y@
+			push(@{$OPA[$oaddr]},sprintf('DMD_Y@%d',BYTE($addr)));
 			push(@{$OI[$oaddr]},sprintf('%02X',BYTE($addr)));
 			$decoded[$addr++] = 1;
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'f') {											# f: Font#
@@ -563,11 +564,11 @@ sub disassemble_syscall($$)
 		} elsif (substr($SC_ARGS[$sc],$i,1) eq 'g') {											# g: StringSpec#
 			my($sno) = WORD($addr);
 			if ($sno < 0x8000) {
-				push(@{$OPA[$oaddr]},sprintf('GameString#%d',$sno));
+				push(@{$OPA[$oaddr]},sprintf('GameString%d',$sno));
 			} elsif ($sno & 0x4000) {
-				push(@{$OPA[$oaddr]},sprintf('SystemString2#%d',$sno&0x3FFF));
+				push(@{$OPA[$oaddr]},sprintf('SystemStringAlt%d',$sno&0x3FFF));
 			} else {
-				push(@{$OPA[$oaddr]},sprintf('SystemString#%d',$sno&0x7FFF));
+				push(@{$OPA[$oaddr]},sprintf('SystemString%d',$sno&0x7FFF));
 			}
             push(@{$OI[$oaddr]},sprintf('%04X',WORD($addr)));
             $decoded[$addr++] = $decoded[$addr++] = 1;			
@@ -596,7 +597,7 @@ sub disassemble_syscall($$)
 				if (@{$OPA[$oaddr]} == 1) {														# no  explicit thread id
 					$tlbl = sprintf('thread_handler_%04X',$taddr);
 				} else {
-					$tlbl = sprintf('Thread#%s_handler_%04X',substr($OPA[$oaddr][1],-4),$taddr);
+					$tlbl = sprintf('Thread$%s_handler_%04X',substr($OPA[$oaddr][1],-4),$taddr);
 				}
 ##				printf(STDERR "\ttlbl = $tlbl ($OPA[$oaddr][1]))\n");
 				$divider = 'Thread Handler';
